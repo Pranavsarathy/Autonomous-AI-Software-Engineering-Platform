@@ -132,6 +132,20 @@ public class AuthController {
         return Map.of("loggedOut", true);
     }
 
+    @PostMapping("/guest")
+    public Map<String, Object> guest(HttpServletRequest http) {
+        UserEntity user = userRepo.findByEmailIgnoreCase("guest@devmind.ai").orElseGet(() -> {
+            UserEntity g = new UserEntity();
+            g.setEmail("guest@devmind.ai");
+            g.setUsername("guest");
+            g.setFullName("Guest Engineer");
+            g.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
+            return userRepo.save(g);
+        });
+        auditService.log(user.getId(), "GUEST_LOGIN", "USER", user.getId().toString(), http.getRemoteAddr());
+        return issueSessionTokens(user, http);
+    }
+
     @GetMapping("/me")
     public Map<String, Object> me(Authentication auth) {
         UUID userId = (UUID) auth.getPrincipal();

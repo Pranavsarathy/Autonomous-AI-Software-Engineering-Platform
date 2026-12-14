@@ -37,6 +37,22 @@ export function AuthPage() {
     }
   };
 
+  const handleSkipLogin = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await apiFetch<{ accessToken: string; refreshToken: string; user: UserProfile }>("/api/v1/auth/guest", {
+        method: "POST",
+      });
+      setAuth(res.accessToken, res.refreshToken, res.user);
+      navigate("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Guest sign-in failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#0B0D12] p-4">
       <Card className="w-full max-w-md p-7">
@@ -99,6 +115,12 @@ export function AuthPage() {
             {loading ? "Authenticating..." : mode === "login" ? "Sign In" : "Create Account"}
           </Button>
         </form>
+
+        <div className="mt-3">
+          <Button type="button" variant="outline" disabled={loading} onClick={handleSkipLogin} className="w-full">
+            Skip Login (Continue as Guest)
+          </Button>
+        </div>
 
         <div className="mt-5 flex items-center gap-2 border-t border-[#222736] pt-4 text-[11px] text-slate-500">
           <ShieldCheck className="h-4 w-4 text-emerald-400" />

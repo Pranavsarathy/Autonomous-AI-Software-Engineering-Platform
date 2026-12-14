@@ -427,6 +427,25 @@ def logout():
     return {"loggedOut": True}
 
 
+@router.post("/auth/guest")
+def guest_login():
+    conn = _db()
+    email = "guest@devmind.ai"
+    user = conn.execute("SELECT * FROM users WHERE lower(email) = ?", (email,)).fetchone()
+    with conn:
+        if not user:
+            uid = str(uuid.uuid4())
+            conn.execute(
+                "INSERT INTO users (id, email, username, password_hash, full_name, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (uid, email, "guest", _hash_password(secrets.token_hex(16)), "Guest Engineer", _now()),
+            )
+            user = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        _audit(conn, user["id"], "GUEST_LOGIN", "USER", user["id"])
+        tokens = _issue_tokens(conn, user)
+    conn.close()
+    return tokens
+
+
 @router.get("/system/status")
 def system_status():
     llm = get_llm_status()
