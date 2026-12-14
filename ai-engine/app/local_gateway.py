@@ -29,7 +29,11 @@ from app.rag.embeddings import chunk_repository_files, semantic_search
 from app.sandbox.runner import execute_in_sandbox
 from app.schemas import RepoFileInput
 
-DB_PATH = Path(__file__).resolve().parent.parent / "devmind_local.db"
+DB_PATH = (
+    Path("/tmp/devmind_local.db")
+    if os.getenv("VERCEL")
+    else Path(__file__).resolve().parent.parent / "devmind_local.db"
+)
 JWT_SECRET = os.getenv("JWT_SECRET", "devmind-local-dev-secret-key-at-least-32-chars")
 
 router = APIRouter(prefix="/api/v1")
