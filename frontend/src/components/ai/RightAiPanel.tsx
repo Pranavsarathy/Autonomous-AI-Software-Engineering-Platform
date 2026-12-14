@@ -3,6 +3,7 @@ import { Bot, Send, ShieldAlert, Sparkles, FileCode2, Bug, Trash2 } from "lucide
 import { API_BASE_URL } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { Badge, Button, Input } from "@/components/ui/primitives";
+import { FormattedMessage } from "@/components/ai/FormattedMessage";
 
 interface DetectedProblem {
   severity: string;
@@ -212,7 +213,7 @@ export function RightAiPanel({
                   </div>
                 )}
 
-                <div className="whitespace-pre-wrap">{m.content || (loading ? "Thinking & scanning..." : "")}</div>
+                {m.content ? <FormattedMessage content={m.content} /> : <span>{loading ? "Thinking & scanning..." : ""}</span>}
 
                 {m.references && m.references.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1 border-t border-[#222736] pt-1.5">

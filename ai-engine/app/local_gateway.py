@@ -40,14 +40,16 @@ router = APIRouter(prefix="/api/v1")
 
 
 def _db() -> sqlite3.Connection:
+    first_init = not DB_PATH.exists()
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    if first_init:
+        _create_schema(conn)
     return conn
 
 
-def init_local_db() -> None:
-    conn = _db()
+def _create_schema(conn: sqlite3.Connection) -> None:
     with conn:
         conn.executescript(
             """
@@ -250,6 +252,11 @@ def init_local_db() -> None:
                 "INSERT OR IGNORE INTO agents (id, agent_key, name, description) VALUES (?, ?, ?, ?)",
                 (str(uuid.uuid4()), key, name, desc),
             )
+
+
+def init_local_db() -> None:
+    conn = _db()
+    _create_schema(conn)
     conn.close()
 
 

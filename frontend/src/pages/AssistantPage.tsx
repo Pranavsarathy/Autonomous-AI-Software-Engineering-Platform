@@ -3,6 +3,7 @@ import { MessageSquareCode, Send, Sparkles, FileCode2 } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { Badge, Button, Card, Input } from "@/components/ui/primitives";
+import { FormattedMessage } from "@/components/ai/FormattedMessage";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -135,7 +136,7 @@ export function AssistantPage() {
                     <Sparkles className="h-3 w-3" /> {m.toolNotice}
                   </div>
                 )}
-                <div className="whitespace-pre-wrap leading-relaxed">{m.content || (streaming ? "Thinking..." : "")}</div>
+                {m.content ? <FormattedMessage content={m.content} /> : <span>{streaming ? "Thinking..." : ""}</span>}
                 {m.references && m.references.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#222736] pt-2">
                     {m.references.map((r, idx) => (
